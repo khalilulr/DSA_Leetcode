@@ -1,81 +1,72 @@
-
 class NumArray {
+    vector<int>nums;
     int n;
-    vector<int> nums;
-    vector<int> tree;
+    vector<int>tree;
 
-    void build(int idx, int l, int r) {
-        if (l == r) {
-            tree[idx] = nums[l];
+    void build(int idx,int l,int r){
+        if(l==r){
+            tree[idx]=nums[l];
             return;
         }
 
-        int mid = l + (r - l) / 2;
+        int mid = l + (r-l)/2;
 
-        build(2 * idx + 1, l, mid);
-        build(2 * idx + 2, mid + 1, r);
+        build(2*idx + 1, l,mid);
+        build(2*idx+2,mid+1,r);
 
-        tree[idx] = tree[2 * idx + 1] +
-                    tree[2 * idx + 2];
+        tree[idx]=tree[2*idx + 1] + tree[2*idx +2];
     }
 
-    int solve(int idx, int tl, int tr,
-              int ql, int qr) {
+    void helpUpdate(int pos,int val,int idx,int l, int r){
+        if(l==r){
+            nums[idx]=val;
+            tree[pos]=val;
+            return;
+        }
 
-        // No overlap
-        if (qr < tl || ql > tr)
+        int mid=l + (r-l)/2;
+        if(idx > mid){
+            helpUpdate(2*pos +2,val,idx,mid+1,r);
+        }else helpUpdate(2*pos+1,val,idx,l,mid);
+
+         tree[pos]=tree[2*pos + 1] + tree[2*pos +2];
+    }
+
+    int solve(int idx,int l,int r,int ql,int qr){
+        if(qr< l || ql > r)
             return 0;
 
-        // Complete overlap
-        if (ql <= tl && tr <= qr)
+        if(ql<=l && r<=qr)
             return tree[idx];
 
-        // Partial overlap
-        int mid = tl + (tr - tl) / 2;
-
-        int left = solve(2 * idx + 1, tl, mid, ql, qr);
-        int right = solve(2 * idx + 2, mid + 1, tr, ql, qr);
+        int mid=l + (r-l)/2;
+        int left=solve(2*idx+1,l,mid,ql,qr);
+        int right=solve(2*idx+2,mid+1,r,ql,qr);
 
         return left + right;
     }
-
-    void helper(int node, int pos, int val,
-                int tl, int tr) {
-
-        if (tl == tr) {
-            nums[pos] = val;
-            tree[node] = val;
-            return;
-        }
-
-        int mid = tl + (tr - tl) / 2;
-
-        if (pos <= mid) {
-            helper(2 * node + 1, pos, val, tl, mid);
-        } else {
-            helper(2 * node + 2, pos, val, mid + 1, tr);
-        }
-
-        tree[node] = tree[2 * node + 1] +
-                     tree[2 * node + 2];
-    }
-
 public:
     NumArray(vector<int>& nums) {
-        this->n = nums.size();
-        this->nums = nums;
+        this->nums=nums;
+        this->n=nums.size();
+        this->tree=vector<int>(4*n);
 
-        tree.resize(4 * n);
-
-        if (n > 0)
-            build(0, 0, n - 1);
+        if(n>0)
+            build(0,0,n-1);
     }
-
+    
     void update(int index, int val) {
-        helper(0, index, val, 0, n - 1);
+        helpUpdate(0,val,index,0,n-1);
     }
-
+    
     int sumRange(int left, int right) {
-        return solve(0, 0, n - 1, left, right);
+        return solve(0,0,n-1,left,right);
     }
 };
+
+/**
+ * Your NumArray object will be instantiated and called as such:
+ * NumArray* obj = new NumArray(nums);
+ * obj->update(index,val);
+ * int param_2 = obj->sumRange(left,right);
+ */
